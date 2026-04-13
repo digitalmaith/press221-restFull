@@ -1,0 +1,83 @@
+// prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Poste {
+  REPASSEUR
+  NETTOYEUR
+  ACCUEIL
+}
+
+enum StatutDepot {
+  DEPOSE
+  EN_TRAITEMENT
+  PRET
+  RETIRE
+}
+
+model Employe {
+  id        Int       @id @default(autoincrement())
+  prenom    String
+  nom       String
+  email     String    @unique
+  telephone String?   
+  poste     Poste
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  depots    Depot[]
+
+  @@map("employes")
+}
+
+model Client {
+  id        Int       @id @default(autoincrement())
+  prenom    String
+  nom       String
+  email     String    @unique
+  telephone String
+  adresse   String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  depots    Depot[]
+
+  @@map("clients")
+}
+
+model TypeService {
+  id        Int       @id @default(autoincrement())
+  code      String    @unique
+  libelle   String
+  prix      Float
+  delai     Int       // délai en heures
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  depots    Depot[]
+
+  @@map("types_service")
+}
+
+model Depot {
+  id                 Int         @id @default(autoincrement())
+  clientId           Int
+  employeId          Int
+  serviceId          Int
+  description        String
+  dateDepot          DateTime
+  dateRetraitPrevue  DateTime
+  statut             StatutDepot @default(DEPOSE)
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+
+  client   Client      @relation(fields: [clientId], references: [id])
+  employe  Employe     @relation(fields: [employeId], references: [id])
+  service  TypeService @relation(fields: [serviceId], references: [id])
+
+  @@map("depots")
+}
